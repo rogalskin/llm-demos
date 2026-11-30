@@ -221,10 +221,10 @@ const jurisdictions = [
 ];
 
 const candidates = [
-  { key: "moore", name: "Moore", color: "#2871a4" },
-  { key: "cox", name: "Cox", color: "#b94646" },
-  { key: "ellis", name: "Ellis", color: "#aa781c" },
-  { key: "white", name: "White", color: "#457761" },
+  { key: "moore", name: "Moore", party: "Democratic", color: "#2871a4" },
+  { key: "cox", name: "Cox", party: "Republican", color: "#b94646" },
+  { key: "ellis", name: "Ellis", party: "Green", color: "#aa781c" },
+  { key: "white", name: "White", party: "Working Peoples", color: "#457761" },
   { key: "others", name: "Others", color: "#78828d" }
 ];
 const numberFormat = new Intl.NumberFormat("en-US");
@@ -244,18 +244,34 @@ const statewide = jurisdictions.reduce((totals, county) => {
   return totals;
 }, {});
 
-function createRows(result, includeVotes) {
+function createRows(result, includeVotes, winnerKeys = new Set()) {
   const fragment = document.createDocumentFragment();
   for (const candidate of candidates) {
     const fraction = share(result[candidate.key], result.total);
     const row = document.createElement("tr");
     row.style.setProperty("--candidate-color", candidate.color);
+    if (winnerKeys.has(candidate.key)) row.className = "winner";
     const name = document.createElement("th");
     name.scope = "row";
     const dot = document.createElement("span");
     dot.className = "dot";
     dot.setAttribute("aria-hidden", "true");
-    name.append(dot, candidate.name);
+    const candidateName = document.createElement("span");
+    candidateName.className = "candidate-name";
+    candidateName.textContent = candidate.name;
+    name.append(dot, candidateName);
+    if (candidate.party) {
+      const party = document.createElement("span");
+      party.className = "party-label";
+      party.textContent = candidate.party;
+      name.append(party);
+    }
+    if (winnerKeys.has(candidate.key)) {
+      const badge = document.createElement("span");
+      badge.className = "winner-badge";
+      badge.textContent = winnerKeys.size > 1 ? "Tied" : "Winner";
+      name.append(badge);
+    }
     row.append(name);
     if (includeVotes) {
       const votes = document.createElement("td");
@@ -294,13 +310,30 @@ for (const county of jurisdictions) {
 function renderCounty() {
   const county = jurisdictions.find(item => item.jurisdiction === countySelect.value);
   if (!county) return;
+  const contenders = candidates.filter(candidate => candidate.key !== "others");
+  const winningVotes = Math.max(...contenders.map(candidate => county[candidate.key]));
+  const winners = contenders.filter(candidate => county[candidate.key] === winningVotes);
+  const winnerKeys = new Set(winners.map(candidate => candidate.key));
   const heading = document.createElement("div");
   heading.className = "county-heading";
+  const headingCopy = document.createElement("div");
+  headingCopy.className = "county-heading-copy";
   const title = document.createElement("h3");
   title.textContent = county.jurisdiction;
+  const winner = document.createElement("p");
+  winner.className = "county-winner";
+  const winnerLabel = winners.length > 1 ? "Tie:" : "Winner:";
+  winner.append(document.createTextNode(`${winnerLabel} `));
+  winners.forEach((candidate, index) => {
+    if (index > 0) winner.append(document.createTextNode(" / "));
+    const winnerName = document.createElement("strong");
+    winnerName.textContent = candidate.name;
+    winner.append(winnerName, document.createTextNode(` (${candidate.party})`));
+  });
+  headingCopy.append(title, winner);
   const total = document.createElement("p");
   total.textContent = `${numberFormat.format(county.total)} total votes`;
-  heading.append(title, total);
+  heading.append(headingCopy, total);
   const table = document.createElement("table");
   const caption = document.createElement("caption");
   caption.className = "sr-only";
@@ -308,7 +341,7 @@ function renderCounty() {
   const header = document.createElement("thead");
   header.innerHTML = '<tr><th scope="col">Candidate</th><th scope="col" class="number">Share</th><th scope="col" class="bar-column"><span class="sr-only">Share of votes</span></th></tr>';
   const body = document.createElement("tbody");
-  body.append(createRows(county, false));
+  body.append(createRows(county, false, winnerKeys));
   table.append(caption, header, body);
   countyResults.replaceChildren(heading, table);
 }
