@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maryland Governor | Election Results</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <p class="eyebrow">MARYLAND · ELECTION RESULTS</p>
+      <h1>The vote for governor.</h1>
+      <p class="intro">Explore the statewide vote and see how each county voted.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="statewide-heading">
+      <div class="section-header">
+        <div><p class="eyebrow">THE BIG PICTURE</p><h2 id="statewide-heading">Statewide results</h2></div>
+        <div class="vote-total"><strong id="statewide-total">—</strong><span>Total votes</span></div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <caption class="sr-only">Statewide candidate vote counts and percentages</caption>
+          <thead><tr><th scope="col">Candidate</th><th scope="col" class="number">Votes</th><th scope="col" class="number">Share</th><th scope="col" class="bar-column"><span class="sr-only">Share of votes</span></th></tr></thead>
+          <tbody id="statewide-results"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel county-panel" aria-labelledby="county-section-heading">
+      <div class="section-header county-header">
+        <div><p class="eyebrow">A CLOSER LOOK</p><h2 id="county-section-heading">County results</h2></div>
+        <div class="selector"><label for="county-select">Choose a county or Baltimore City</label><select id="county-select"></select></div>
+      </div>
+      <div id="county-results" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <footer>
+      <p>Source: GG26-governor.csv. Results reflect the supplied dataset.</p>
+      <p>Percentages use all votes in the selected area, including “Others,” and are rounded to two decimal places. Totals may not add to exactly 100% due to rounding.</p>
+    </footer>
+    <noscript><p class="notice">Enable JavaScript to display the election results and county selector.</p></noscript>
+  </main>
+</body>
+</html>
